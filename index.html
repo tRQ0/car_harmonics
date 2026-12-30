@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Seat harmonics check</title>
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
   <main>
@@ -30,8 +30,9 @@
       <p>After the tyre size, allow location and motion. The check uses GPS speed and seat vibration.</p>
       <p id="location-permission">Location: not enabled</p>
       <p id="motion-permission">Motion: not enabled</p>
-      <p id="permission-help" hidden>After location is denied, the phone will not show the prompt again. On iPhone, open this page in Safari, tap the page menu in the address bar, set Location to Allow, then tap Enable permissions again. Also turn on Location Services for Safari.</p>
+      <p id="permission-help" hidden>Safari keeps the old denial until this page is reloaded. If Location already says Allow, tap Reload page. If it still says denied after the reload, open Settings, Privacy and Security, Location Services, Safari Websites, and allow location while using the app.</p>
       <button id="permission-button" type="button">Enable permissions</button>
+      <button id="permission-reload" type="button" hidden>Reload page</button>
       <button id="permission-continue" type="button" disabled>Continue to seats</button>
     </section>
 
@@ -73,6 +74,6 @@
       <button id="again-button" type="button">Check again</button>
     </section>
   </main>
-  <script type="module" src="src/app.js?v=8"></script>
+  <script type="module" src="src/app.js?v=9"></script>
 </body>
 </html>

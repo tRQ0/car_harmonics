@@ -1,9 +1,9 @@
-import { parseTyreSize } from "./tyre.js?v=8";
-import { createSession, SEATS } from "./session.js?v=8";
-import { completeRecordings, gpsFailRecording } from "./fixtures.js?v=8";
-import { drawSeatBars, drawSpectra } from "./chart.js?v=8";
-import { buildCsv, downloadCsv } from "./export.js?v=8";
-import { readGpsSpeedKmh } from "./gps.js?v=8";
+import { parseTyreSize } from "./tyre.js?v=9";
+import { createSession, SEATS } from "./session.js?v=9";
+import { completeRecordings, gpsFailRecording } from "./fixtures.js?v=9";
+import { drawSeatBars, drawSpectra } from "./chart.js?v=9";
+import { buildCsv, downloadCsv } from "./export.js?v=9";
+import { readGpsSpeedKmh } from "./gps.js?v=9";
 
 const TYRE_SIZE_KEY = "seat-harmonics-tyre-size";
 
@@ -116,6 +116,7 @@ function updatePermissionScreen() {
     : "Motion: not enabled";
   document.getElementById("permission-continue").disabled = !(gpsState === "granted" && motionGranted);
   document.getElementById("permission-help").hidden = gpsState !== "denied";
+  document.getElementById("permission-reload").hidden = gpsState !== "denied";
 }
 
 async function requestMotion() {
@@ -171,7 +172,7 @@ function startGps() {
         navigator.geolocation.clearWatch(watchId);
         watchId = null;
       }
-      setGpsMessage("Location is blocked for this site. The phone will not ask again until you allow it in the browser settings.");
+      setGpsMessage("Location is still denied on this open page. If settings already say Allow, reload the page.");
       return;
     }
     if (gpsState !== "granted") gpsState = "waiting";
@@ -315,6 +316,9 @@ document.getElementById("permission-button").addEventListener("click", () => {
   startGps();
   requestMotion().then(() => updatePermissionScreen());
   updatePermissionScreen();
+});
+document.getElementById("permission-reload").addEventListener("click", () => {
+  location.reload();
 });
 document.getElementById("permission-continue").addEventListener("click", () => {
   if (gpsState !== "granted" || !motionGranted) return;
