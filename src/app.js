@@ -1,8 +1,11 @@
-import { parseTyreSize } from "./tyre.js?v=3";
-import { createSession, SEATS } from "./session.js?v=3";
-import { completeRecordings, gpsFailRecording } from "./fixtures.js?v=3";
-import { drawSeatBars, drawSpectra } from "./chart.js?v=3";
-import { buildCsv, downloadCsv } from "./export.js?v=3";
+import { parseTyreSize } from "./tyre.js?v=4";
+import { createSession, SEATS } from "./session.js?v=4";
+import { completeRecordings, gpsFailRecording } from "./fixtures.js?v=4";
+import { drawSeatBars, drawSpectra } from "./chart.js?v=4";
+import { buildCsv, downloadCsv } from "./export.js?v=4";
+import { readGpsSpeedKmh } from "./gps.js?v=4";
+
+const TYRE_SIZE_KEY = "seat-harmonics-tyre-size";
 
 const SEAT_COLORS = {
   driver: "#1c1c1c",
@@ -18,6 +21,7 @@ let latestResult = null;
 let seatIndex = 0;
 let motionGranted = false;
 let latestSpeedKmh = null;
+let latestFix = null;
 let gpsAvailable = false;
 let gpsState = "idle";
 let watchId = null;
@@ -104,20 +108,40 @@ function startGps() {
   watchId = navigator.geolocation.watchPosition((position) => {
     gpsAvailable = true;
     gpsState = "granted";
-    latestSpeedKmh = position.coords.speed == null ? null : position.coords.speed * 3.6;
+    const speed = readGpsSpeedKmh(latestFix, position);
+    latestFix = {
+      latitude: position.coords.latitude,
+      longitude: position.coords.longitude,
+      timestamp: position.timestamp,
+    };
+    if (speed != null) latestSpeedKmh = speed;
     document.getElementById("seat-speed").textContent = latestSpeedKmh == null
       ? "GPS speed: —"
       : `GPS speed: ${latestSpeedKmh.toFixed(0)} km/h`;
     setGpsMessage(latestSpeedKmh == null
-      ? "GPS access granted. Speed is not available yet. The check needs the phone to be moving."
-      : "GPS access granted.");
+      ? "GPS fix received. Waiting for speed from the next GPS update."
+      : `GPS in use. Speed ${latestSpeedKmh.toFixed(0)} km/h.`);
   }, (error) => {
-    gpsAvailable = false;
-    gpsState = error.code === 1 ? "denied" : "failed";
-    setGpsMessage(error.code === 1
-      ? "GPS access was denied. Allow location for this site, then start again."
-      : "GPS location could not be read. Turn on location and try again.");
-  }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+    if (error.code === 1) {
+      gpsAvailable = false;
+      gpsState = "denied";
+      setGpsMessage("GPS access was denied. Allow location for this site, then tap Start again.");
+      return;
+    }
+    if (gpsState !== "granted") gpsState = "waiting";
+    setGpsMessage(error.code === 3
+      ? "Still waiting for a GPS fix. Keep location on and try outdoors if needed."
+      : "GPS location could not be read yet. Turn on location and keep this page open.");
+  }, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
+}
+
+function rememberTyreSize(value) {
+  localStorage.setItem(TYRE_SIZE_KEY, value.trim());
+}
+
+function restoreTyreSize() {
+  const saved = localStorage.getItem(TYRE_SIZE_KEY);
+  if (saved) document.getElementById("tyre-size").value = saved;
 }
 
 function recordLiveSeat() {
@@ -222,6 +246,7 @@ document.getElementById("tyre-button").addEventListener("click", () => {
   const value = document.getElementById("tyre-size").value;
   try {
     parseTyreSize(value);
+    rememberTyreSize(value);
     document.getElementById("tyre-error").textContent = "";
     session = createSession(value);
     seatIndex = 0;
@@ -244,6 +269,7 @@ document.getElementById("export-button").addEventListener("click", () => {
   const stamp = recordedAt.replaceAll(":", "").replaceAll(".", "");
   downloadCsv(csv, `seat-harmonics-${stamp}.csv`);
 });
+restoreTyreSize();
 document.getElementById("again-button").addEventListener("click", () => {
   if (watchId != null) navigator.geolocation.clearWatch(watchId);
   location.href = location.pathname;
