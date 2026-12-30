@@ -1,8 +1,8 @@
-import { parseTyreSize } from "./tyre.js";
-import { createSession, SEATS } from "./session.js";
-import { completeRecordings, gpsFailRecording } from "./fixtures.js";
-import { drawSeatBars, drawSpectra } from "./chart.js";
-import { buildCsv, downloadCsv } from "./export.js";
+import { parseTyreSize } from "./tyre.js?v=2";
+import { createSession, SEATS } from "./session.js?v=2";
+import { completeRecordings, gpsFailRecording } from "./fixtures.js?v=2";
+import { drawSeatBars, drawSpectra } from "./chart.js?v=2";
+import { buildCsv, downloadCsv } from "./export.js?v=2";
 
 const SEAT_COLORS = {
   driver: "#1c1c1c",
