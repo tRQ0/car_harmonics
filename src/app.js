@@ -1,6 +1,14 @@
 import { parseTyreSize } from "./tyre.js";
 import { createSession, SEATS } from "./session.js";
 import { completeRecordings, gpsFailRecording } from "./fixtures.js";
+import { drawSeatBars, drawSpectra } from "./chart.js";
+
+const SEAT_COLORS = {
+  driver: "#1c1c1c",
+  frontPassenger: "#2f5d3a",
+  rearLeft: "#8a4b2f",
+  rearRight: "#2f4f7a",
+};
 
 const fixture = new URLSearchParams(location.search).get("fixture");
 const screens = ["start", "tyre", "seat", "findings"];
@@ -22,6 +30,21 @@ function renderFindings(result) {
     ? (result.abnormal ? "Vibration looks abnormal" : "No clear repeating shake")
     : "This run cannot be scored";
   document.getElementById("sample-note").hidden = !fixture;
+  const graphs = document.getElementById("graphs");
+  graphs.hidden = !result.graph;
+  if (result.graph) {
+    drawSeatBars(document.getElementById("seat-bars"), result.graph.seats);
+    drawSpectra(document.getElementById("spectrum-lines"), result.graph.seats);
+    const legend = document.getElementById("spectrum-legend");
+    legend.replaceChildren();
+    for (const seat of result.graph.seats) {
+      const item = document.createElement("li");
+      const swatch = document.createElement("span");
+      swatch.style.background = SEAT_COLORS[seat.id];
+      item.append(swatch, document.createTextNode(seat.label));
+      legend.append(item);
+    }
+  }
   const list = document.getElementById("findings-list");
   list.replaceChildren();
   for (const finding of result.findings) {

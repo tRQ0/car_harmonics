@@ -28,6 +28,7 @@ export function createSession(tyreSizeText) {
         usable: gate.usable,
         reason: gate.reason,
         analysis,
+        wheelHz,
       });
       return seats.get(seatId);
     },
@@ -39,7 +40,20 @@ export function createSession(tyreSizeText) {
         reason: "All four seat recordings are required",
         analysis: null,
       });
-      return classifyRun(ordered);
+      const result = classifyRun(ordered);
+      if (!result.usable) return { ...result, graph: null };
+      return {
+        ...result,
+        graph: {
+          seats: ordered.map((seat) => ({
+            id: seat.id,
+            label: seat.label,
+            wheelHz: seat.wheelHz,
+            oneX: seat.analysis.oneX,
+            spectrum: seat.analysis.spectrum,
+          })),
+        },
+      };
     },
   };
 }

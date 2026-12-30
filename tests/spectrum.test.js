@@ -42,6 +42,14 @@ test("marks a tone away from wheel speed as not tied", () => {
   assert.equal(result.twoXStandsOut, false);
 });
 
+test("returns spectrum points with the wheel tone as the peak", () => {
+  const result = analyseSeat(toneSamples(9, 0.4), 9);
+  assert.ok(result.spectrum.length > 10);
+  assert.ok(result.spectrum.every((point) => point.hz >= 2 && point.hz <= result.measurableLimitHz));
+  const peak = result.spectrum.reduce((best, point) => (point.level > best.level ? point : best));
+  assert.ok(Math.abs(peak.hz - 9) < 1);
+});
+
 test("does not mark quiet noise as a wheel-speed shake", () => {
   const samples = toneSamples(9, 0).map((sample, index) => {
     const noise = Math.sin(index * 12.9898) * 43758.5453;

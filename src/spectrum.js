@@ -116,6 +116,12 @@ export function analyseSeat(samples, wheelHz) {
     }
     if (!inWindow(hz, wheelHz) && !inWindow(hz, wheelHz * 2)) outside.push(magnitudes[i]);
   }
+  const spectrum = [];
+  for (let i = 0; i < magnitudes.length; i += 1) {
+    const hz = i * rate / size;
+    if (hz < 2 || hz > measurableLimitHz) continue;
+    spectrum.push({ hz, level: magnitudes[i] });
+  }
   const medianOutside = median(outside);
   const threshold = medianOutside * 3;
   const standsOut = (level) => medianOutside > 0 && level >= threshold && level >= strongestLevel * 0.5;
@@ -135,5 +141,6 @@ export function analyseSeat(samples, wheelHz) {
     oneXStandsOut,
     twoXStandsOut,
     notTiedStandsOut,
+    spectrum,
   };
 }

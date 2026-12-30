@@ -35,6 +35,14 @@
     <section id="findings" hidden>
       <h1 id="findings-title">Findings</h1>
       <p id="sample-note" hidden>Sample data</p>
+      <div id="graphs" hidden>
+        <h2>Wheel-speed strength by seat</h2>
+        <canvas id="seat-bars" width="320" height="220" aria-label="Wheel-speed strength for each seat"></canvas>
+        <h2>Vibration spectrum</h2>
+        <p id="spectrum-note">Dashed lines mark once and twice per wheel turn.</p>
+        <canvas id="spectrum-lines" width="320" height="240" aria-label="Vibration spectrum for each seat"></canvas>
+        <ul id="spectrum-legend"></ul>
+      </div>
       <ul id="findings-list"></ul>
       <button id="again-button" type="button">Check again</button>
     </section>

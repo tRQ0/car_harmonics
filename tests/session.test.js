@@ -24,6 +24,8 @@ test("scores four usable seats", () => {
   const result = session.result();
   assert.equal(result.usable, true);
   assert.equal(result.findings.length > 0, true);
+  assert.equal(result.graph.seats.length, 4);
+  assert.ok(result.graph.seats.every((seat) => seat.spectrum.length > 0 && seat.wheelHz > 0));
 });
 
 test("missing seat is unusable", () => {
@@ -32,4 +34,5 @@ test("missing seat is unusable", () => {
   const result = session.result();
   assert.equal(result.usable, false);
   assert.equal(result.findings[0].id, "unusable");
+  assert.equal(result.graph, null);
 });
