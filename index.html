@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Seat harmonics check</title>
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
   <main>
@@ -13,8 +13,6 @@
       <p>This screens cabin vibration. It does not diagnose a tyre bubble or name a confirmed fault.</p>
       <p>A visible sidewall bubble means do not drive on that tyre. Look at the tyre.</p>
       <p>A passenger should run the phone. The driver watches the road.</p>
-      <p>Start asks the phone for location, so the check can read GPS speed.</p>
-      <p id="start-gps-status"></p>
       <button id="start-button" type="button">Start</button>
     </section>
 
@@ -27,8 +25,30 @@
       <button id="tyre-button" type="button">Continue</button>
     </section>
 
+    <section id="permissions" hidden>
+      <h1>Enable permissions</h1>
+      <p>After the tyre size, allow location and motion. The check uses GPS speed and seat vibration.</p>
+      <p id="location-permission">Location: not enabled</p>
+      <p id="motion-permission">Motion: not enabled</p>
+      <button id="permission-button" type="button">Enable permissions</button>
+      <button id="permission-continue" type="button" disabled>Continue to seats</button>
+    </section>
+
     <section id="seat" hidden>
       <h1 id="seat-title">Driver seat</h1>
+      <div id="seat-map" aria-label="Seats in this check">
+        <div class="seat-cell" data-seat="driver">Driver</div>
+        <div class="seat-cell" data-seat="frontPassenger">Front passenger</div>
+        <div class="seat-cell" data-seat="rearLeft">Rear left</div>
+        <div class="seat-cell" data-seat="rearRight">Rear right</div>
+      </div>
+      <div id="recording-banner" hidden>
+        <span class="rec-dot" aria-hidden="true"></span>
+        <span>Recording <strong id="recording-seat">Driver</strong></span>
+      </div>
+      <div id="record-progress" hidden>
+        <div id="record-progress-bar"></div>
+      </div>
       <p>Lay the phone flat on this seat. Hold a steady speed between 50 and 80 km/h.</p>
       <p id="seat-status">Waiting for steady GPS speed.</p>
       <p id="seat-speed">GPS speed: —</p>
@@ -52,6 +72,6 @@
       <button id="again-button" type="button">Check again</button>
     </section>
   </main>
-  <script type="module" src="src/app.js?v=4"></script>
+  <script type="module" src="src/app.js?v=7"></script>
 </body>
 </html>

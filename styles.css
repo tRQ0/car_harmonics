@@ -13,7 +13,59 @@ input { display: block; width: 100%; margin-top: 0.4rem; padding: 0.6rem; box-si
 #findings-list { padding-left: 1.2rem; }
 #findings-list li { margin: 0.8rem 0; }
 #tyre-error { color: #8a1c1c; min-height: 1.2rem; }
-#start-gps-status, #gps-status { min-height: 1.2rem; }
+#gps-status, #location-permission, #motion-permission { min-height: 1.2rem; }
+#seat-map {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.seat-cell {
+  border: 1px solid #1c1c1c;
+  padding: 0.8rem 0.5rem;
+  text-align: center;
+  background: #fffdf8;
+}
+.seat-cell.is-current {
+  background: #1c1c1c;
+  color: #f4f1ea;
+}
+.seat-cell.is-done {
+  background: #d9e4d4;
+}
+.seat-cell.is-recording {
+  background: #8a1c1c;
+  color: #fff;
+}
+#recording-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.8rem 0;
+  padding: 0.7rem 0.8rem;
+  background: #8a1c1c;
+  color: #fff;
+}
+.rec-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: #fff;
+}
+#record-progress {
+  height: 0.55rem;
+  background: #e4ddd0;
+  margin-bottom: 0.8rem;
+}
+#record-progress-bar {
+  height: 100%;
+  width: 0;
+  background: #8a1c1c;
+}
+body.is-recording main {
+  outline: 4px solid #8a1c1c;
+  outline-offset: -4px;
+}
 h2 { font-size: 1.15rem; margin: 1.2rem 0 0.4rem; }
 canvas { display: block; width: 100%; background: #fffdf8; }
 #seat-bars { height: 220px; }

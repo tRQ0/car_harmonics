@@ -1,9 +1,9 @@
-import { parseTyreSize } from "./tyre.js?v=4";
-import { createSession, SEATS } from "./session.js?v=4";
-import { completeRecordings, gpsFailRecording } from "./fixtures.js?v=4";
-import { drawSeatBars, drawSpectra } from "./chart.js?v=4";
-import { buildCsv, downloadCsv } from "./export.js?v=4";
-import { readGpsSpeedKmh } from "./gps.js?v=4";
+import { parseTyreSize } from "./tyre.js?v=7";
+import { createSession, SEATS } from "./session.js?v=7";
+import { completeRecordings, gpsFailRecording } from "./fixtures.js?v=7";
+import { drawSeatBars, drawSpectra } from "./chart.js?v=7";
+import { buildCsv, downloadCsv } from "./export.js?v=7";
+import { readGpsSpeedKmh } from "./gps.js?v=7";
 
 const TYRE_SIZE_KEY = "seat-harmonics-tyre-size";
 
@@ -15,7 +15,7 @@ const SEAT_COLORS = {
 };
 
 const fixture = new URLSearchParams(location.search).get("fixture");
-const screens = ["start", "tyre", "seat", "findings"];
+const screens = ["start", "tyre", "permissions", "seat", "findings"];
 let session = null;
 let latestResult = null;
 let seatIndex = 0;
@@ -71,12 +71,50 @@ function currentSeat() {
   return SEATS[seatIndex];
 }
 
+function renderSeatMap(recording) {
+  const current = currentSeat()?.id;
+  for (const cell of document.querySelectorAll(".seat-cell")) {
+    const index = SEATS.findIndex((seat) => seat.id === cell.dataset.seat);
+    cell.classList.toggle("is-done", index < seatIndex);
+    cell.classList.toggle("is-current", cell.dataset.seat === current && !recording);
+    cell.classList.toggle("is-recording", cell.dataset.seat === current && recording);
+  }
+}
+
+function setRecordingVisual(active, elapsedS = 0) {
+  const seat = currentSeat();
+  document.body.classList.toggle("is-recording", active);
+  document.getElementById("recording-banner").hidden = !active;
+  document.getElementById("record-progress").hidden = !active;
+  document.getElementById("recording-seat").textContent = seat?.label ?? "";
+  document.getElementById("record-progress-bar").style.width = `${Math.min(100, (elapsedS / 20) * 100)}%`;
+  if (active && seat) {
+    document.getElementById("seat-status").textContent = `Recording ${seat.label} seat.`;
+  }
+  renderSeatMap(active);
+}
+
 function showSeat() {
   document.getElementById("seat-title").textContent = `${currentSeat().label} seat`;
   document.getElementById("seat-status").textContent = fixture
     ? "Sample recording ready."
     : "Waiting for steady GPS speed.";
+  setRecordingVisual(false);
   show("seat");
+}
+
+function updatePermissionScreen() {
+  document.getElementById("location-permission").textContent = gpsState === "granted"
+    ? "Location: enabled"
+    : gpsState === "denied"
+      ? "Location: denied"
+      : gpsState === "requesting" || gpsState === "waiting"
+        ? "Location: waiting for GPS"
+        : "Location: not enabled";
+  document.getElementById("motion-permission").textContent = motionGranted
+    ? "Motion: enabled"
+    : "Motion: not enabled";
+  document.getElementById("permission-continue").disabled = !(gpsState === "granted" && motionGranted);
 }
 
 async function requestMotion() {
@@ -89,10 +127,9 @@ async function requestMotion() {
 }
 
 function setGpsMessage(message) {
-  const startStatus = document.getElementById("start-gps-status");
   const seatStatus = document.getElementById("gps-status");
-  if (startStatus) startStatus.textContent = message;
   if (seatStatus) seatStatus.textContent = message;
+  updatePermissionScreen();
 }
 
 function startGps() {
@@ -121,11 +158,12 @@ function startGps() {
     setGpsMessage(latestSpeedKmh == null
       ? "GPS fix received. Waiting for speed from the next GPS update."
       : `GPS in use. Speed ${latestSpeedKmh.toFixed(0)} km/h.`);
+    updatePermissionScreen();
   }, (error) => {
     if (error.code === 1) {
       gpsAvailable = false;
       gpsState = "denied";
-      setGpsMessage("GPS access was denied. Allow location for this site, then tap Start again.");
+      setGpsMessage("GPS access was denied. Allow location for this site, then enable permissions again.");
       return;
     }
     if (gpsState !== "granted") gpsState = "waiting";
@@ -167,7 +205,8 @@ function recordLiveSeat() {
     window.addEventListener("devicemotion", onMotion);
     const timer = setInterval(() => {
       const elapsed = (performance.now() - started) / 1000;
-      document.getElementById("seat-status").textContent = `Recording ${Math.min(20, Math.floor(elapsed))} of 20 seconds.`;
+      document.getElementById("seat-status").textContent = `Recording ${currentSeat().label} seat, ${Math.min(20, Math.floor(elapsed))} of 20 seconds.`;
+      setRecordingVisual(true, elapsed);
       if (elapsed >= 20) {
         clearInterval(timer);
         window.removeEventListener("devicemotion", onMotion);
@@ -183,7 +222,7 @@ function recordLiveSeat() {
 }
 
 async function waitForSteadySpeed() {
-  document.getElementById("seat-status").textContent = "Waiting for steady GPS speed.";
+  document.getElementById("seat-status").textContent = `Waiting for steady GPS speed for the ${currentSeat().label} seat.`;
   const started = performance.now();
   while (performance.now() - started < 60000) {
     if (latestSpeedKmh != null && latestSpeedKmh >= 50 && latestSpeedKmh <= 80) {
@@ -209,22 +248,25 @@ async function recordCurrentSeat() {
   button.disabled = true;
   let recording;
   if (fixture === "gps-fail") {
+    setRecordingVisual(true, 8);
+    await new Promise((resolve) => setTimeout(resolve, 3000));
     recording = gpsFailRecording();
   } else if (fixture === "complete") {
+    setRecordingVisual(true, 8);
+    await new Promise((resolve) => setTimeout(resolve, 3000));
     recording = completeRecordings()[currentSeat().id];
+  } else if (!motionGranted || gpsState !== "granted") {
+    recording = { samples: [], gpsSpeedsKmh: [], motionGranted, gpsAvailable: false };
   } else {
-    await requestMotion();
-    if (!motionGranted) {
-      recording = { samples: [], gpsSpeedsKmh: [], motionGranted: false, gpsAvailable };
-    } else {
-      const steady = await waitForSteadySpeed();
-      recording = steady
-        ? await recordLiveSeat()
-        : { samples: [], gpsSpeedsKmh: latestSpeedKmh == null ? [] : [latestSpeedKmh], motionGranted, gpsAvailable: false };
-    }
+    const steady = await waitForSteadySpeed();
+    if (steady) setRecordingVisual(true, 0);
+    recording = steady
+      ? await recordLiveSeat()
+      : { samples: [], gpsSpeedsKmh: latestSpeedKmh == null ? [] : [latestSpeedKmh], motionGranted, gpsAvailable: false };
   }
 
   const stored = session.addSeat(currentSeat().id, recording);
+  setRecordingVisual(false);
   button.disabled = false;
   if (!stored.usable) {
     renderFindings(session.result());
@@ -239,7 +281,6 @@ async function recordCurrentSeat() {
 }
 
 document.getElementById("start-button").addEventListener("click", () => {
-  if (!fixture) startGps();
   show("tyre");
 });
 document.getElementById("tyre-button").addEventListener("click", () => {
@@ -250,14 +291,26 @@ document.getElementById("tyre-button").addEventListener("click", () => {
     document.getElementById("tyre-error").textContent = "";
     session = createSession(value);
     seatIndex = 0;
-    if (!fixture) startGps();
-    showSeat();
-    if (!fixture && gpsState === "denied") {
-      document.getElementById("seat-status").textContent = "GPS access is required before recording.";
+    if (fixture) {
+      motionGranted = true;
+      gpsState = "granted";
+      showSeat();
+      return;
     }
+    updatePermissionScreen();
+    show("permissions");
   } catch (error) {
     document.getElementById("tyre-error").textContent = error.message;
   }
+});
+document.getElementById("permission-button").addEventListener("click", () => {
+  startGps();
+  requestMotion().then(() => updatePermissionScreen());
+  updatePermissionScreen();
+});
+document.getElementById("permission-continue").addEventListener("click", () => {
+  if (gpsState !== "granted" || !motionGranted) return;
+  showSeat();
 });
 document.getElementById("seat-button").addEventListener("click", () => {
   recordCurrentSeat();
