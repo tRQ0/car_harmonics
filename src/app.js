@@ -1,8 +1,8 @@
-import { parseTyreSize } from "./tyre.js?v=2";
-import { createSession, SEATS } from "./session.js?v=2";
-import { completeRecordings, gpsFailRecording } from "./fixtures.js?v=2";
-import { drawSeatBars, drawSpectra } from "./chart.js?v=2";
-import { buildCsv, downloadCsv } from "./export.js?v=2";
+import { parseTyreSize } from "./tyre.js?v=3";
+import { createSession, SEATS } from "./session.js?v=3";
+import { completeRecordings, gpsFailRecording } from "./fixtures.js?v=3";
+import { drawSeatBars, drawSpectra } from "./chart.js?v=3";
+import { buildCsv, downloadCsv } from "./export.js?v=3";
 
 const SEAT_COLORS = {
   driver: "#1c1c1c",
@@ -19,6 +19,7 @@ let seatIndex = 0;
 let motionGranted = false;
 let latestSpeedKmh = null;
 let gpsAvailable = false;
+let gpsState = "idle";
 let watchId = null;
 
 function show(name) {
@@ -83,20 +84,40 @@ async function requestMotion() {
   motionGranted = typeof DeviceMotionEvent !== "undefined";
 }
 
+function setGpsMessage(message) {
+  const startStatus = document.getElementById("start-gps-status");
+  const seatStatus = document.getElementById("gps-status");
+  if (startStatus) startStatus.textContent = message;
+  if (seatStatus) seatStatus.textContent = message;
+}
+
 function startGps() {
   if (!navigator.geolocation) {
     gpsAvailable = false;
+    gpsState = "unavailable";
+    setGpsMessage("This phone browser cannot share GPS location.");
     return;
   }
+  if (watchId != null) return;
+  gpsState = "requesting";
+  setGpsMessage("Asking this phone for GPS access.");
   watchId = navigator.geolocation.watchPosition((position) => {
     gpsAvailable = true;
+    gpsState = "granted";
     latestSpeedKmh = position.coords.speed == null ? null : position.coords.speed * 3.6;
     document.getElementById("seat-speed").textContent = latestSpeedKmh == null
       ? "GPS speed: —"
       : `GPS speed: ${latestSpeedKmh.toFixed(0)} km/h`;
-  }, () => {
+    setGpsMessage(latestSpeedKmh == null
+      ? "GPS access granted. Speed is not available yet. The check needs the phone to be moving."
+      : "GPS access granted.");
+  }, (error) => {
     gpsAvailable = false;
-  }, { enableHighAccuracy: true, maximumAge: 0 });
+    gpsState = error.code === 1 ? "denied" : "failed";
+    setGpsMessage(error.code === 1
+      ? "GPS access was denied. Allow location for this site, then start again."
+      : "GPS location could not be read. Turn on location and try again.");
+  }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
 }
 
 function recordLiveSeat() {
@@ -193,7 +214,10 @@ async function recordCurrentSeat() {
   showSeat();
 }
 
-document.getElementById("start-button").addEventListener("click", () => show("tyre"));
+document.getElementById("start-button").addEventListener("click", () => {
+  if (!fixture) startGps();
+  show("tyre");
+});
 document.getElementById("tyre-button").addEventListener("click", () => {
   const value = document.getElementById("tyre-size").value;
   try {
@@ -203,6 +227,9 @@ document.getElementById("tyre-button").addEventListener("click", () => {
     seatIndex = 0;
     if (!fixture) startGps();
     showSeat();
+    if (!fixture && gpsState === "denied") {
+      document.getElementById("seat-status").textContent = "GPS access is required before recording.";
+    }
   } catch (error) {
     document.getElementById("tyre-error").textContent = error.message;
   }

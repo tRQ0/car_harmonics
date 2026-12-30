@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Seat harmonics check</title>
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <main>
@@ -13,6 +13,8 @@
       <p>This screens cabin vibration. It does not diagnose a tyre bubble or name a confirmed fault.</p>
       <p>A visible sidewall bubble means do not drive on that tyre. Look at the tyre.</p>
       <p>A passenger should run the phone. The driver watches the road.</p>
+      <p>Start asks the phone for location, so the check can read GPS speed.</p>
+      <p id="start-gps-status"></p>
       <button id="start-button" type="button">Start</button>
     </section>
 
@@ -29,6 +31,7 @@
       <p>Lay the phone flat on this seat. Hold a steady speed between 50 and 80 km/h.</p>
       <p id="seat-status">Waiting for steady GPS speed.</p>
       <p id="seat-speed">GPS speed: —</p>
+      <p id="gps-status"></p>
       <button id="seat-button" type="button">Record this seat</button>
     </section>
 
@@ -48,6 +51,6 @@
       <button id="again-button" type="button">Check again</button>
     </section>
   </main>
-  <script type="module" src="src/app.js?v=2"></script>
+  <script type="module" src="src/app.js?v=3"></script>
 </body>
 </html>

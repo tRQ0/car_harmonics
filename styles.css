@@ -13,6 +13,7 @@ input { display: block; width: 100%; margin-top: 0.4rem; padding: 0.6rem; box-si
 #findings-list { padding-left: 1.2rem; }
 #findings-list li { margin: 0.8rem 0; }
 #tyre-error { color: #8a1c1c; min-height: 1.2rem; }
+#start-gps-status, #gps-status { min-height: 1.2rem; }
 h2 { font-size: 1.15rem; margin: 1.2rem 0 0.4rem; }
 canvas { display: block; width: 100%; background: #fffdf8; }
 #seat-bars { height: 220px; }
