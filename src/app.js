@@ -1,9 +1,9 @@
-import { parseTyreSize } from "./tyre.js?v=7";
-import { createSession, SEATS } from "./session.js?v=7";
-import { completeRecordings, gpsFailRecording } from "./fixtures.js?v=7";
-import { drawSeatBars, drawSpectra } from "./chart.js?v=7";
-import { buildCsv, downloadCsv } from "./export.js?v=7";
-import { readGpsSpeedKmh } from "./gps.js?v=7";
+import { parseTyreSize } from "./tyre.js?v=8";
+import { createSession, SEATS } from "./session.js?v=8";
+import { completeRecordings, gpsFailRecording } from "./fixtures.js?v=8";
+import { drawSeatBars, drawSpectra } from "./chart.js?v=8";
+import { buildCsv, downloadCsv } from "./export.js?v=8";
+import { readGpsSpeedKmh } from "./gps.js?v=8";
 
 const TYRE_SIZE_KEY = "seat-harmonics-tyre-size";
 
@@ -115,6 +115,7 @@ function updatePermissionScreen() {
     ? "Motion: enabled"
     : "Motion: not enabled";
   document.getElementById("permission-continue").disabled = !(gpsState === "granted" && motionGranted);
+  document.getElementById("permission-help").hidden = gpsState !== "denied";
 }
 
 async function requestMotion() {
@@ -139,7 +140,10 @@ function startGps() {
     setGpsMessage("This phone browser cannot share GPS location.");
     return;
   }
-  if (watchId != null) return;
+  if (watchId != null) {
+    navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+  }
   gpsState = "requesting";
   setGpsMessage("Asking this phone for GPS access.");
   watchId = navigator.geolocation.watchPosition((position) => {
@@ -163,7 +167,11 @@ function startGps() {
     if (error.code === 1) {
       gpsAvailable = false;
       gpsState = "denied";
-      setGpsMessage("GPS access was denied. Allow location for this site, then enable permissions again.");
+      if (watchId != null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+      }
+      setGpsMessage("Location is blocked for this site. The phone will not ask again until you allow it in the browser settings.");
       return;
     }
     if (gpsState !== "granted") gpsState = "waiting";
