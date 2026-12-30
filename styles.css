@@ -1,0 +1,15 @@
+:root {
+  color: #1c1c1c;
+  background: #f4f1ea;
+  font-family: Georgia, serif;
+}
+body { margin: 0; }
+main { max-width: 36rem; margin: 0 auto; padding: 1.5rem; }
+h1 { font-size: 1.8rem; line-height: 1.2; }
+button, input { font: inherit; }
+button { margin-top: 1rem; padding: 0.7rem 1rem; }
+input { display: block; width: 100%; margin-top: 0.4rem; padding: 0.6rem; box-sizing: border-box; }
+[hidden] { display: none !important; }
+#findings-list { padding-left: 1.2rem; }
+#findings-list li { margin: 0.8rem 0; }
+#tyre-error { color: #8a1c1c; min-height: 1.2rem; }

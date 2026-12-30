@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seat harmonics check</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <section id="start">
+      <h1>Seat harmonics check</h1>
+      <p>This screens cabin vibration. It does not diagnose a tyre bubble or name a confirmed fault.</p>
+      <p>A visible sidewall bubble means do not drive on that tyre. Look at the tyre.</p>
+      <p>A passenger should run the phone. The driver watches the road.</p>
+      <button id="start-button" type="button">Start</button>
+    </section>
+
+    <section id="tyre" hidden>
+      <h1>Tyre size</h1>
+      <label for="tyre-size">Size on the sidewall</label>
+      <input id="tyre-size" name="tyre-size" placeholder="205/55R16" autocomplete="off">
+      <p id="tyre-error" role="alert"></p>
+      <button id="tyre-button" type="button">Continue</button>
+    </section>
+
+    <section id="seat" hidden>
+      <h1 id="seat-title">Driver seat</h1>
+      <p>Lay the phone flat on this seat. Hold a steady speed between 50 and 80 km/h.</p>
+      <p id="seat-status">Waiting for steady GPS speed.</p>
+      <p id="seat-speed">GPS speed: —</p>
+      <button id="seat-button" type="button">Record this seat</button>
+    </section>
+
+    <section id="findings" hidden>
+      <h1 id="findings-title">Findings</h1>
+      <p id="sample-note" hidden>Sample data</p>
+      <ul id="findings-list"></ul>
+      <button id="again-button" type="button">Check again</button>
+    </section>
+  </main>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
