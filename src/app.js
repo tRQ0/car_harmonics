@@ -2,6 +2,7 @@ import { parseTyreSize } from "./tyre.js";
 import { createSession, SEATS } from "./session.js";
 import { completeRecordings, gpsFailRecording } from "./fixtures.js";
 import { drawSeatBars, drawSpectra } from "./chart.js";
+import { buildCsv, downloadCsv } from "./export.js";
 
 const SEAT_COLORS = {
   driver: "#1c1c1c",
@@ -13,6 +14,7 @@ const SEAT_COLORS = {
 const fixture = new URLSearchParams(location.search).get("fixture");
 const screens = ["start", "tyre", "seat", "findings"];
 let session = null;
+let latestResult = null;
 let seatIndex = 0;
 let motionGranted = false;
 let latestSpeedKmh = null;
@@ -26,6 +28,7 @@ function show(name) {
 }
 
 function renderFindings(result) {
+  latestResult = result;
   document.getElementById("findings-title").textContent = result.usable
     ? (result.abnormal ? "Vibration looks abnormal" : "No clear repeating shake")
     : "This run cannot be scored";
@@ -206,6 +209,13 @@ document.getElementById("tyre-button").addEventListener("click", () => {
 });
 document.getElementById("seat-button").addEventListener("click", () => {
   recordCurrentSeat();
+});
+document.getElementById("export-button").addEventListener("click", () => {
+  if (!latestResult) return;
+  const recordedAt = new Date().toISOString();
+  const csv = buildCsv(latestResult, { recordedAt, sampleData: Boolean(fixture) });
+  const stamp = recordedAt.replaceAll(":", "").replaceAll(".", "");
+  downloadCsv(csv, `seat-harmonics-${stamp}.csv`);
 });
 document.getElementById("again-button").addEventListener("click", () => {
   if (watchId != null) navigator.geolocation.clearWatch(watchId);

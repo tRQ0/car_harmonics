@@ -29,6 +29,8 @@ export function createSession(tyreSizeText) {
         reason: gate.reason,
         analysis,
         wheelHz,
+        medianSpeedKmh: gate.medianSpeedKmh,
+        sampleRateHz: gate.sampleRateHz,
       });
       return seats.get(seatId);
     },
@@ -39,9 +41,18 @@ export function createSession(tyreSizeText) {
         usable: false,
         reason: "All four seat recordings are required",
         analysis: null,
+        wheelHz: null,
+        medianSpeedKmh: null,
+        sampleRateHz: null,
       });
+      const recorded = SEATS.map((seat) => seats.get(seat.id)).filter(Boolean);
+      const exportData = {
+        tyreSize: tyreSizeText.trim(),
+        circumferenceM: circumference,
+        seats: recorded,
+      };
       const result = classifyRun(ordered);
-      if (!result.usable) return { ...result, graph: null };
+      if (!result.usable) return { ...result, graph: null, export: exportData };
       return {
         ...result,
         graph: {
@@ -53,6 +64,7 @@ export function createSession(tyreSizeText) {
             spectrum: seat.analysis.spectrum,
           })),
         },
+        export: exportData,
       };
     },
   };
